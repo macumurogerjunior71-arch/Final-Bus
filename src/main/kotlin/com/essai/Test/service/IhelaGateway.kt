@@ -6,13 +6,16 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
 import org.springframework.web.server.ResponseStatusException
 
-/** The real payment provider: the fare is pulled from the passenger's iHela wallet with an IPS account top-up. */
+/**
+ * The real payment provider: the fare is pulled with an IPS account top-up from whatever account the
+ * passenger's phone resolves to on the IPS network (iHela, BANCOBU, Interbank...), not only iHela.
+ * The lookup ignores any bank field (checked on the test switch), so the passenger can't pick the bank:
+ * it is the one their number is registered to by default.
+ */
 @Component
 class IhelaGateway(private val client: IhelaClient) : PaymentGateway {
 
-    override fun requireAccount(phone: String) {
-        lookup(phone)
-    }
+    override fun requireAccount(phone: String): String = lookup(phone)["bank_name"] as? String ?: "IPS"
 
     override fun requestPayment(merchantReference: String, amountBif: Long, phone: String, description: String): String =
         client.topUp(amountBif, merchantReference, description, lookup(phone))
@@ -22,7 +25,7 @@ class IhelaGateway(private val client: IhelaClient) : PaymentGateway {
         client.lookup(phone.removePrefix("+"))
     } catch (e: IhelaException) {
         // "01" = iHela answered: no account behind this number. Anything else (down, auth) stays a 502.
-        if (e.code == "01") throw ResponseStatusException(HttpStatus.BAD_REQUEST, "No iHela account for $phone. Open an iHela account with this number first.", e)
+        if (e.code == "01") throw ResponseStatusException(HttpStatus.BAD_REQUEST, "No mobile money or bank account is linked to $phone. Link this number to iHela, BANCOBU or Interbank first.", e)
         throw e
     }
 

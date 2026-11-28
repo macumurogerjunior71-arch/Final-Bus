@@ -9,8 +9,11 @@ data class GatewayCheck(val status: PaymentStatus, val amountBif: Long? = null)
  * A payment provider. The app's only implementation is IhelaGateway; tests swap in a fake.
  */
 interface PaymentGateway {
-    /** Throws a 400 ResponseStatusException if [phone] has no account at the provider, so it could never pay. */
-    fun requireAccount(phone: String)
+    /**
+     * Returns the name of the institution (iHela, BANCOBU, Interbank...) that [phone] pays from.
+     * Throws a 400 ResponseStatusException if [phone] has no account on the network, so it could never pay.
+     */
+    fun requireAccount(phone: String): String
 
     /** Asks the provider to collect [amountBif] from [phone]. Returns the provider's own reference. */
     fun requestPayment(merchantReference: String, amountBif: Long, phone: String, description: String): String

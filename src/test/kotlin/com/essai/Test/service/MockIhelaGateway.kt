@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap
 class MockIhelaGateway : PaymentGateway {
     private val requested = ConcurrentHashMap<String, Long>()
 
-    override fun requireAccount(phone: String) {} // every phone has an account here
+    override fun requireAccount(phone: String) = "IHELA" // every phone has an account here
 
     override fun requestPayment(merchantReference: String, amountBif: Long, phone: String, description: String): String {
         val providerReference = "MOCK-" + UUID.randomUUID()

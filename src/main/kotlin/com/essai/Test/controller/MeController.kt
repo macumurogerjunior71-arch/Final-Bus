@@ -13,6 +13,9 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/api/me")
 class MeController(private val auth: AuthService) {
 
+    @GetMapping("/payment-account")
+    fun paymentAccount(@AuthenticationPrincipal jwt: Jwt) = mapOf("bank" to auth.paymentBank(jwt.subject!!.toLong()))
+
     @PostMapping("/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun changePassword(@Valid @RequestBody req: ChangePasswordRequest, @AuthenticationPrincipal jwt: Jwt) =

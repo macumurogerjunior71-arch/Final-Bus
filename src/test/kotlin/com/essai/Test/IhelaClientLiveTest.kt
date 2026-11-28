@@ -30,8 +30,8 @@ class IhelaClientLiveTest {
     }
 
     @Test
-    fun `only phones with an iHela account pass the account check`() {
-        gateway.requireAccount("+25779382789")
+    fun `only phones with an IPS account pass the account check`() {
+        assertEquals("IHELA", gateway.requireAccount("+25779382789"))
         val e = assertFailsWith<ResponseStatusException> { gateway.requireAccount("+25700000000") }
         assertEquals(HttpStatus.BAD_REQUEST, e.statusCode)
     }

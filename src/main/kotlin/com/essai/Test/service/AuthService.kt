@@ -31,7 +31,7 @@ class AuthService(
 ) {
     fun register(req: RegisterRequest): TokenResponse {
         if (users.existsByPhone(req.phone)) throw ResponseStatusException(HttpStatus.CONFLICT, "Phone already registered")
-        // Passengers pay from their own iHela wallet, so a phone without one can't sign up.
+        // Passengers pay from the account their phone is linked to on IPS, so a phone without one can't sign up.
         gateway.requireAccount(req.phone)
         // Self-registration is always PASSENGER; only an admin may grant other roles.
         val user = users.save(
@@ -47,6 +47,12 @@ class AuthService(
             throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid phone or password")
         }
         return issueToken(user)
+    }
+
+    /** The institution the user's fares are pulled from, e.g. "IHELA" or "BANCOBU". */
+    fun paymentBank(userId: Long): String {
+        val user = users.findByIdOrNull(userId) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found")
+        return gateway.requireAccount(user.phone)
     }
 
     fun changePassword(userId: Long, req: ChangePasswordRequest) {

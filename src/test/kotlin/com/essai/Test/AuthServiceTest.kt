@@ -65,6 +65,13 @@ class AuthServiceTest {
     }
 
     @Test
+    fun `payment bank is the institution the user's phone resolves to`() {
+        `when`(users.findById(5)).thenReturn(java.util.Optional.of(User("P", "+25779000005", "x", Role.PASSENGER, id = 5)))
+        `when`(gateway.requireAccount("+25779000005")).thenReturn("BANCOBU")
+        assertEquals("BANCOBU", auth.paymentBank(5))
+    }
+
+    @Test
     fun `change password needs the current one and stores a new hash`() {
         val user = User("P", "+25779000001", encoder.encode("password123")!!, Role.PASSENGER, id = 1)
         `when`(users.findById(1L)).thenReturn(Optional.of(user))

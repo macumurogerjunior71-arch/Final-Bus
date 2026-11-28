@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size
 data class RegisterRequest(
     @field:NotBlank @field:Size(max = 100) val name: String,
     // One format only, so the same number can't be registered twice in different spellings.
-    @field:Pattern(regexp = "^\\+257\\d{8}$", message = "must be a Burundi number like +25779000000")
+    @field:Pattern(regexp = "^\\+257\\d{8}$", message = "must be a Burundi number like +25768937416")
     val phone: String,
     @field:Size(min = 8, max = 72) val password: String, // bcrypt ignores bytes past 72
 )
